@@ -10,4 +10,5 @@
     <!-- BitChord's red, from the launcher icon's gradient: Android Auto's accent. -->
     <color name="bitchord_red">#FFFA233B</color>
     <color name="bitchord_red_light">#FFFB5C74</color>
+    <color name="ic_custom_spotify_bg">#FF212121</color>
 </resources>

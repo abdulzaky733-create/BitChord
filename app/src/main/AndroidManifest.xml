@@ -316,7 +316,7 @@
         -->
         <activity-alias
             android:name=".LauncherDefault"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
@@ -629,6 +629,20 @@
             android:icon="@mipmap/ic_pixel_neon_violet"
             android:roundIcon="@mipmap/ic_pixel_neon_violet"
             android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherSpotify"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_custom_spotify"
+            android:roundIcon="@mipmap/ic_custom_spotify"
+            android:label="@string/app_name_custom_spotify"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

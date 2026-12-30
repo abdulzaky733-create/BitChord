@@ -528,6 +528,12 @@ object AppSettings {
     /** Put the playing track's codec, bitrate and sample rate on the player. */
     val showNerdStats = MutableStateFlow(false)
 
+    /** User-chosen shortcut label for CustomLauncher. */
+    val customAppName = MutableStateFlow("")
+
+    /** File path of the saved custom shortcut icon PNG in filesDir. */
+    val customIconPath = MutableStateFlow("")
+
     /**
      * The "Best Part" button on the player's artwork, which skips to the part of
      * the song listeners replay most. On unless turned off.
@@ -1316,6 +1322,8 @@ object AppSettings {
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
         showNerdStats.value = prefs.getBoolean(KEY_NERD_STATS, false)
+        customAppName.value = prefs.getString(KEY_CUSTOM_APP_NAME, "") ?: ""
+        customIconPath.value = prefs.getString(KEY_CUSTOM_ICON_PATH, "") ?: ""
         showBestPart.value = prefs.getBoolean(KEY_BEST_PART, true)
         showListenTogetherButton.value = prefs.getBoolean(KEY_LISTEN_TOGETHER_BUTTON, false)
         keepScreenOn.value = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
@@ -1806,6 +1814,17 @@ object AppSettings {
     fun setShowNerdStats(value: Boolean) {
         showNerdStats.value = value
         prefs.edit().putBoolean(KEY_NERD_STATS, value).apply()
+    }
+
+    fun setCustomAppName(value: String) {
+        val sanitized = value.trim().take(30)
+        customAppName.value = sanitized
+        prefs.edit().putString(KEY_CUSTOM_APP_NAME, sanitized).apply()
+    }
+
+    fun setCustomIconPath(value: String) {
+        customIconPath.value = value
+        prefs.edit().putString(KEY_CUSTOM_ICON_PATH, value).apply()
     }
 
     fun setShowBestPart(value: Boolean) {
@@ -3011,6 +3030,8 @@ object AppSettings {
     private const val KEY_DISCORD_BUTTON_2_TEXT = "discord_button_2_text"
     private const val KEY_DISCORD_BUTTON_2_VISIBLE = "discord_button_2_visible"
     private const val KEY_DISCORD_INFO_DISMISSED = "discord_info_dismissed"
+    private const val KEY_CUSTOM_APP_NAME = "custom_app_name"
+    private const val KEY_CUSTOM_ICON_PATH = "custom_icon_path"
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
 }
 

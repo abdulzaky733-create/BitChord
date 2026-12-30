@@ -1655,4 +1655,16 @@
     <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
     <string name="connect_download_pc">Download BitChord for PC</string>
     <string name="connect_download_pc_subtitle">The desktop app, free on GitHub</string>
+    <!-- Custom activity-alias icons & labels -->
+    <string name="app_name_custom_spotify">Spotify</string>
+    <string name="app_icon_custom_spotify" translatable="false">Spotify</string>
+    <!-- Custom app name & icon shortcut (Miscellaneous) -->
+    <string name="custom_app_branding">Custom name &amp; icon</string>
+    <string name="custom_app_branding_subtitle">Pin a launcher shortcut with your own label and artwork</string>
+    <string name="custom_app_name_label">App name</string>
+    <string name="custom_pick_icon">Pick icon</string>
+    <string name="custom_apply_shortcut">Add to home screen</string>
+    <string name="custom_shortcut_created">Shortcut request sent to launcher</string>
+    <string name="custom_shortcut_unsupported">Your launcher does not support pinned shortcuts</string>
+    <string name="custom_reset">Reset</string>
 </resources>

@@ -133,7 +133,14 @@ import androidx.compose.ui.res.painterResource
 import com.music.bitchord.ui.haptics.HapticsSettings
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.viewinterop.AndroidView
+import android.graphics.BitmapFactory
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.graphics.asImageBitmap
 import com.music.bitchord.AppIcon
+import com.music.bitchord.CustomIconShape
+import com.music.bitchord.CustomLauncher
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -259,6 +266,8 @@ fun SettingsScreen(
     val dolbyAtmosSupported = DeviceCodecs.playsDolbyAtmos
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
     val nerdStats by AppSettings.showNerdStats.collectAsStateWithLifecycle()
+    val customAppName by AppSettings.customAppName.collectAsStateWithLifecycle()
+    val customIconPath by AppSettings.customIconPath.collectAsStateWithLifecycle()
     val bestPart by AppSettings.showBestPart.collectAsStateWithLifecycle()
     val listenTogetherButton by AppSettings.showListenTogetherButton.collectAsStateWithLifecycle()
     val keepScreenOn by AppSettings.keepScreenOn.collectAsStateWithLifecycle()
@@ -2351,6 +2360,100 @@ fun SettingsScreen(
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
+                        }
+                    }
+                }
+            }
+            val customBrandingTitle = stringResource(R.string.custom_app_branding)
+            row(customBrandingTitle, "custom", "name", "icon", "rename", "shortcut") {
+                var draftName by remember(customAppName) {
+                    mutableStateOf(customAppName.ifBlank { "Spotify" })
+                }
+                var customBitmap by remember(customIconPath) {
+                    mutableStateOf(CustomLauncher.loadSavedIcon(context))
+                }
+                val pickIconLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.PickVisualMedia(),
+                ) { uri ->
+                    if (uri != null) {
+                        val saved = CustomLauncher.saveCustomIcon(
+                            context = context,
+                            uri = uri,
+                            shape = CustomIconShape.SQUIRCLE,
+                        )
+                        if (saved != null) {
+                            AppSettings.setCustomIconPath(saved.absolutePath)
+                            customBitmap = BitmapFactory.decodeFile(saved.absolutePath)
+                        }
+                    }
+                }
+                SettingsRow(
+                    icon = SfIcons.Label,
+                    title = customBrandingTitle,
+                    subtitle = customAppName.ifBlank { stringResource(R.string.custom_app_branding_subtitle) },
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (customBitmap != null) {
+                        Image(
+                            bitmap = customBitmap!!.asImageBitmap(),
+                            contentDescription = customBrandingTitle,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(18.dp)),
+                        )
+                    }
+                    OutlinedTextField(
+                        value = draftName,
+                        onValueChange = { if (it.length <= 30) draftName = it },
+                        label = { Text(stringResource(R.string.custom_app_name_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                pickIconLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            },
+                        ) {
+                            Text(stringResource(R.string.custom_pick_icon))
+                        }
+                        Button(
+                            onClick = {
+                                AppSettings.setCustomAppName(draftName)
+                                val pinned = CustomLauncher.pinCustomShortcut(
+                                    context = context,
+                                    customName = draftName,
+                                    customBitmap = customBitmap,
+                                )
+                                val message = if (pinned) {
+                                    context.getString(R.string.custom_shortcut_created)
+                                } else {
+                                    context.getString(R.string.custom_shortcut_unsupported)
+                                }
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            },
+                            enabled = draftName.isNotBlank(),
+                        ) {
+                            Text(stringResource(R.string.custom_apply_shortcut))
+                        }
+                        TextButton(
+                            onClick = {
+                                CustomLauncher.clearCustomIcon(context)
+                                AppSettings.setCustomAppName("")
+                                AppSettings.setCustomIconPath("")
+                                draftName = context.getString(R.string.app_name)
+                                customBitmap = null
+                            },
+                        ) {
+                            Text(stringResource(R.string.custom_reset))
                         }
                     }
                 }
